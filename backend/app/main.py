@@ -3,12 +3,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app import config
 from app.rag.llm import ModelUnavailable
-from app.routes import chat, documents, history, medicines
+from app.routes import chat, documents, history, medicines, summary
 
 app = FastAPI(title="MayaCare API")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"],
                    allow_methods=["*"], allow_headers=["*"])
-for module in (documents, medicines, history, chat):
+for module in (documents, medicines, history, chat, summary):
     app.include_router(module.router)
 
 

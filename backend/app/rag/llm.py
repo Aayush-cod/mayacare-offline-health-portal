@@ -17,7 +17,7 @@ def call(path: str, body: dict) -> dict:
 
 def generate(system: str, user: str, as_json: bool = False) -> str:
     body = {"model": config.LLM_MODEL, "stream": False, "think": False,
-            "options": {"temperature": 0, "num_ctx": 8192},
+            "options": {"temperature": 0, "num_ctx": 4096},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     if as_json:
         body["format"] = "json"

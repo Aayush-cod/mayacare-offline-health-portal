@@ -2,6 +2,7 @@ import os
 from datetime import date
 from pathlib import Path
 
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
 ROOT = Path(__file__).resolve().parent.parent
 DOCS_DIR = ROOT / "data" / "documents"
 DB_PATH = ROOT / "data" / "mayacare.db"
