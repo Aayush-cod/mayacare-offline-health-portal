@@ -1,0 +1,11 @@
+[
+{"name": "metformin", "action": "start", "strength_mg": 500, "doc_id": "01_visit_note_2026-02-10", "quote": "Metformin 500 mg Twice daily", "patient_reported": 0},
+{"name": "amlodipine", "action": "start", "strength_mg": 5, "doc_id": "01_visit_note_2026-02-10", "quote": "Amlodipine 5 mg Once daily", "patient_reported": 0},
+{"name": "atorvastatin", "action": "start", "strength_mg": 10, "doc_id": "03_prescription_2026-02-24", "quote": "Atorvastatin 10 mg Once daily", "patient_reported": 0},
+{"name": "amlodipine", "action": "stop", "strength_mg": null, "doc_id": "05_visit_note_2026-05-12", "quote": "Amlodipine Stopped Do not take", "patient_reported": 0},
+{"name": "losartan", "action": "start", "strength_mg": 50, "doc_id": "05_visit_note_2026-05-12", "quote": "Losartan Started 50 mg once daily, morning", "patient_reported": 0},
+{"name": "metformin", "action": "change", "strength_mg": 1000, "doc_id": "05_visit_note_2026-05-12", "quote": "Metformin Increased 1000 mg twice daily, with meals", "patient_reported": 0},
+{"name": "metformin", "action": "change", "strength_mg": 500, "doc_id": "07_discharge_summary_2026-07-19", "quote": "Metformin 500 mg twice daily", "patient_reported": 1},
+{"name": "azithromycin", "action": "short_course", "strength_mg": 500, "doc_id": "07_discharge_summary_2026-07-19", "quote": "Azithromycin 500 mg Once daily For 3 days, then stop", "patient_reported": 0},
+{"name": "atorvastatin", "action": "change", "strength_mg": 20, "doc_id": "10_visit_note_2026-11-10", "quote": "Atorvastatin increased to 20 mg once daily, at night.", "patient_reported": 0}
+]
