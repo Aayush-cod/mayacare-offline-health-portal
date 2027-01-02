@@ -8,6 +8,7 @@ from app.routes import chat, documents, history, medicines, questions, summary
 app = FastAPI(title="MayaCare API")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"],
                    allow_methods=["*"], allow_headers=["*"])
+
 for module in (documents, medicines, history, chat, summary, questions):
     app.include_router(module.router)
 

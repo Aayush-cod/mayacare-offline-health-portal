@@ -1,4 +1,4 @@
-from app import database
+from app import config, database
 
 
 def list_all():
@@ -6,12 +6,13 @@ def list_all():
 
 
 def create(category: str, text: str) -> int:
-    return database.execute("INSERT INTO history(category, text) VALUES(?,?)", (category, text))[0]
+    return database.execute("INSERT INTO history(category, text, updated_at) VALUES(?,?,?)",
+                            (category, text, config.TODAY.isoformat()))[0]
 
 
 def update(entry_id: int, category: str, text: str) -> bool:
-    sql = "UPDATE history SET category=?, text=?, updated_at=CURRENT_TIMESTAMP WHERE id=?"
-    return database.execute(sql, (category, text, entry_id))[1] > 0
+    sql = "UPDATE history SET category=?, text=?, updated_at=? WHERE id=?"
+    return database.execute(sql, (category, text, config.TODAY.isoformat(), entry_id))[1] > 0
 
 
 def delete(entry_id: int) -> bool:

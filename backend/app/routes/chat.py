@@ -1,14 +1,14 @@
 import subprocess
 from fastapi import APIRouter, HTTPException, UploadFile
 from app.schemas import Question
-from app.services import asr, chat, translate
+from app.services import asr, chat, symptoms, translate
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
 
 @router.post("")
 def ask(body: Question):
-    return chat.answer(body.question)
+    return symptoms.answer(body.question) or chat.answer(body.question)
 
 
 @router.post("/voice")
