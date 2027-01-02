@@ -9,7 +9,7 @@ def test_summary_uses_the_document_asked_for(client):
 
 def test_invented_number_is_not_shown(client, monkeypatch):
     monkeypatch.setattr(llm, "generate", lambda *a, **k: "Your HbA1c was 9.9 %.")
-    result = explain.answer("explain my latest lab report")
+    result = explain.answer("explain my latest visit note")
     assert "9.9" not in result["answer"] and "reliably" in result["answer"]
 
 

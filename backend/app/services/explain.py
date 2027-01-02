@@ -3,7 +3,7 @@ import re
 
 from app import database
 from app.rag import llm
-from app.services import medicines
+from app.services import labsummary, medicines
 
 INTENT = r"summar|explain|simple|simpler|understand|tell me about|what does .*(report|note|summary) (say|mean)|(tell|show|give) me.*(prescription|report|document|note)|latest (prescription|lab|discharge|eye|vaccin|visit)"
 TYPES = {"lab": "lab_report", "blood test": "lab_report", "prescription": "prescription",
@@ -47,7 +47,9 @@ def answer(question: str) -> dict | None:
                 "sources": []}
     doc = docs[-1]  # the newest match
     source = {"number": 1, "origin": "document", "label": doc["id"], "date": doc["date"], "text": doc["text"]}
-    reply = llm.generate(PROMPT, doc["text"][:6000])
+    reply = labsummary.summarise(doc["text"]) if "lab" in doc["id"] else None
+    if reply is None:
+        reply = llm.generate(PROMPT, doc["text"][:6000])
     if numbers(reply) - numbers(f"{doc['text']} {doc['date'].replace('-', ' ')}"):
         reply = "I couldn't summarise this reliably. Please read the document below."
     if any(e["date"] > doc["date"] for e in medicines.events()):
