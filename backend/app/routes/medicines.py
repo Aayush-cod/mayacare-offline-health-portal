@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from app.schemas import Strip
-from app.services import medicines
+from app.services import medicines, purposes
 
 router = APIRouter(prefix="/api/medicines", tags=["medicines"])
 
@@ -13,6 +13,11 @@ def list_medicines():
 @router.get("/events")
 def list_events():
     return medicines.events()
+
+
+@router.get("/purposes")
+def list_purposes():
+    return purposes.all_purposes()
 
 
 @router.post("/check")

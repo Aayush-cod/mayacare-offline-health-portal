@@ -1,8 +1,8 @@
-import { CalendarDays, ClipboardList, HeartPulse, LayoutDashboard, MessageCircle, Pill, UserPen } from 'lucide-react'
+import { CalendarDays, ClipboardList, HeartPulse, LayoutDashboard, MessageCircle, Pill, Share2, UserPen } from 'lucide-react'
 import type { Page } from '../../types'
 
 const ITEMS = [['Dashboard', LayoutDashboard], ['AI Health Assistant', MessageCircle], ['Medical History', ClipboardList],
-  ['Medications', Pill], ['Appointments', CalendarDays], ['My History', UserPen]] as const
+  ['Medications', Pill], ['Appointments', CalendarDays], ['My History', UserPen], ['Health Summary', Share2]] as const
 
 export default function Sidebar({ page, open, go }: { page: Page; open: boolean; go: (p: Page) => void }) {
   return (

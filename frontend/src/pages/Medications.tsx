@@ -23,8 +23,9 @@ export default function Medications() {
   const [mg, setMg] = useState('')
   const [result, setResult] = useState<{ result: string; message: string } | null>(null)
   const [error, setError] = useState('')
+  const [purposes, setPurposes] = useState<Record<string, string>>({})
   const load = () => api<Medicine[]>('/medicines').then(setList).catch((e: Error) => setError(e.message))
-  useEffect(() => { load() }, [])
+  useEffect(() => { load(); api<Record<string, string>>('/medicines/purposes').then(setPurposes).catch(() => {}) }, [])
   const check = () => api<{ result: string; message: string }>('/medicines/check', send('POST', { name, strength_mg: Number(mg) }))
     .then((r) => { setResult(r); setError('') }).catch((e: Error) => setError(e.message))
   const confirm = (id: number) => api(`/medicines/events/${id}/confirm`, { method: 'POST' })
@@ -61,6 +62,7 @@ export default function Medications() {
                     <p className="flex-1 font-semibold"><span className="capitalize">{m.name}</span> {title === 'Current' && `${m.strength_mg} mg`}</p>
                     <span className="tag">{title}</span>
                   </div>
+                  <p className="mb-2 text-sm"><b>For:</b> {purposes[m.name] ?? 'Not stated in your documents'}</p>
                   {m.latest && <Record label="Latest record" e={m.latest} />}
                   {m.conflicts.length > 0 && (
                     <div className="warning">

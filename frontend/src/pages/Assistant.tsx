@@ -1,6 +1,7 @@
 import { useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import type { Turn } from '../types'
 import { FileText, Info, Mic, Send, Square } from 'lucide-react'
+import VoiceWave from '../components/common/VoiceWave'
 import { api, send, niceDate, docName } from '../api'
 
 const IDEAS = ['Is my sugar getting better?', 'Why was amlodipine stopped?', 'What dose of metformin is in my latest record?', 'Do my records mention allergies?']
@@ -9,6 +10,8 @@ export default function Assistant({ turns, setTurns }: { turns: Turn[]; setTurns
   const [busy, setBusy] = useState('')
   const [heard, setHeard] = useState('')
   const [recording, setRecording] = useState(false)
+  const [stream, setStream] = useState<MediaStream | null>(null)
+  const cancelled = useRef(false)
   const recorder = useRef<MediaRecorder | null>(null)
 
   async function ask(q: string) {
@@ -24,11 +27,15 @@ export default function Assistant({ turns, setTurns }: { turns: Turn[]; setTurns
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const chunks: Blob[] = []
+      cancelled.current = false
+      setStream(stream)
       const r = new MediaRecorder(stream)
       r.ondataavailable = (e) => chunks.push(e.data)
       r.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop())
-        setRecording(false); setBusy('Listening to your recording…')
+        setRecording(false); setStream(null)
+        if (cancelled.current) return
+        setBusy('Listening to your recording…')
         const body = new FormData()
         body.append('file', new Blob(chunks), 'voice.webm')
         try {
@@ -75,7 +82,9 @@ export default function Assistant({ turns, setTurns }: { turns: Turn[]; setTurns
       </div>
       <div className="sticky bottom-0 bg-[#f7f9fa] pt-3">
         {heard && <p className="mb-2 text-sm text-slate-600">I heard: “{heard}”. Please check the question below, then send it.</p>}
-        <div className="flex">
+        {stream && <VoiceWave stream={stream} onDone={() => recorder.current?.stop()}
+          onCancel={() => { cancelled.current = true; recorder.current?.stop() }} />}
+        <div className={stream ? 'hidden' : 'flex'}>
           <input className="min-w-0 flex-1" value={text} maxLength={500} placeholder="Type your question"
             onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && ask(text)} />
           <button aria-label={recording ? 'Stop recording' : 'Speak'} disabled={!!busy} onClick={toggleMic}

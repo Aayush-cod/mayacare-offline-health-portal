@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Sidebar from './components/layout/Sidebar'
 import Header from './components/layout/Header'
+import Summary from './pages/Summary'
 import Dashboard from './pages/Dashboard'
 import Medications from './pages/Medications'
 import Timeline from './pages/Timeline'
@@ -28,6 +29,7 @@ export default function App() {
         {page === 'Medical History' && <Timeline />}
         {page === 'Medications' && <Medications />}
         {page === 'Appointments' && (data ? <Appointments data={data} /> : <p>{error || 'Loading…'}</p>)}
+        {page === 'Health Summary' && (data ? <Summary data={data} /> : <p>{error || 'Loading…'}</p>)}
         {page === 'My History' && <History />}
       </main>
     </div>

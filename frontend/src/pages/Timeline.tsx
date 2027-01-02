@@ -12,6 +12,9 @@ export default function Timeline() {
   const [docs, setDocs] = useState<Doc[]>([])
   const [changes, setChanges] = useState<Change[]>([])
   const [message, setMessage] = useState('')
+  const [kind, setKind] = useState('')
+  const [oldest, setOldest] = useState(false)
+  const [search, setSearch] = useState('')
   const fail = (e: Error) => setMessage(e.message)
   const load = () => Promise.all([api<Doc[]>('/documents'), api<Change[]>('/medicines/events')])
     .then(([d, c]) => { setDocs([...d].reverse()); setChanges(c) }).catch(fail)
@@ -33,14 +36,28 @@ export default function Timeline() {
   const setDate = (id: string, date: string) => date &&
     api(`/documents/${encodeURIComponent(id)}/date?report_date=${date}`, { method: 'PUT' }).then(load).catch(fail)
 
+  const matching = docs.filter((d) => d.id.includes(kind) && d.text.toLowerCase().includes(search.toLowerCase()))
+  const shown = oldest ? [...matching].reverse() : matching
+  const KINDS = [['All', ''], ['Lab reports', 'lab'], ['Prescriptions', 'prescription'], ['Visit notes', 'visit'], ['Hospital', 'discharge']]
+
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <Card title="Add a new report (typed PDF)">
         <input type="file" accept="application/pdf" onChange={(e) => upload(e.target.files?.[0])} />
         <p className="text-sm">{message}</p>
       </Card>
+      <div className="flex flex-wrap items-center">
+        {KINDS.map(([label, key]) => (
+          <button key={label} className={`text-sm ${kind === key ? 'border-brand bg-brand text-white' : ''}`} onClick={() => setKind(key)}>{label}</button>
+        ))}
+        <select className="text-sm" value={oldest ? 'old' : 'new'} onChange={(e) => setOldest(e.target.value === 'old')}>
+          <option value="new">Newest first</option><option value="old">Oldest first</option>
+        </select>
+        <input className="text-sm" placeholder="Search documents" value={search} onChange={(e) => setSearch(e.target.value)} />
+      </div>
+      {!shown.length && <p>No documents match.</p>}
       <ol className="space-y-4 border-l-2 border-slate-200 pl-5">
-        {docs.map((d) => (
+        {shown.map((d) => (
           <li key={d.id} className="relative">
             <span className="absolute -left-[27px] top-5 size-3 rounded-full bg-brand" />
             <Card>
