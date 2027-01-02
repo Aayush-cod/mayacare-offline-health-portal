@@ -1,7 +1,7 @@
 import subprocess
 from fastapi import APIRouter, HTTPException, UploadFile
 from app.schemas import Question
-from app.services import asr, chat
+from app.services import asr, chat, translate
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
@@ -20,4 +20,4 @@ def voice(file: UploadFile):
         raise HTTPException(503, f"Voice is unavailable, please type. ({type(error).__name__})")
     if not transcript:
         raise HTTPException(422, "I could not hear any words. Please try again.")
-    return {"transcript": transcript, "english": chat.to_english(transcript)}
+    return {"transcript": transcript, "english": translate.to_english(transcript)}

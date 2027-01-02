@@ -2,9 +2,9 @@ import { useState } from 'react'
 import Sidebar from './components/layout/Sidebar'
 import Header from './components/layout/Header'
 import Dashboard from './pages/Dashboard'
-import Medicines from './Medicines'
+import Medications from './pages/Medications'
 import Records from './Records'
-import Ask from './Ask'
+import Assistant from './pages/Assistant'
 import History from './History'
 import { useDashboard } from './hooks/useDashboard'
 import type { Page } from './types'
@@ -22,9 +22,9 @@ export default function App() {
       <Header page={page} alerts={alerts} go={go} onMenu={() => setMenu(true)} />
       <main className="p-4 lg:p-8">
         {page === 'Dashboard' && (data ? <Dashboard data={data} go={go} /> : <p>{error || 'Loading your records…'}</p>)}
-        {page === 'AI Health Assistant' && <Ask />}
+        {page === 'AI Health Assistant' && <Assistant />}
         {page === 'Medical History' && <Records />}
-        {page === 'Medications' && <Medicines />}
+        {page === 'Medications' && <Medications />}
         {page === 'Appointments' && <p>Appointment preparation is not built yet.</p>}
         {page === 'My History' && <History />}
       </main>
