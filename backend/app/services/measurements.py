@@ -29,7 +29,11 @@ def next_visit() -> dict | None:
     for doc in reversed(documents()):
         match = re.search(r"Next visit (\d{4}-\d{2}-\d{2})", doc["text"])
         if match and match.group(1) >= config.TODAY.isoformat():
-            return {"date": match.group(1), "doc_id": doc["id"]}
+            advice = re.search(r"Advice given\s*\n(.*?)\nFollow-up", doc["text"], re.S)
+            follow = re.search(r"Follow-up\s*\n(.*?)(?:\nSeen by|\Z)", doc["text"], re.S)
+            return {"date": match.group(1), "doc_id": doc["id"],
+                    "instructions": " ".join(follow.group(1).split()) if follow else "",
+                    "advice": [" ".join(a.split()) for a in advice.group(1).split("•") if a.strip()] if advice else []}
     return None
 
 

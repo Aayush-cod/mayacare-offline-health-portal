@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS documents(id TEXT PRIMARY KEY, date TEXT, text TEXT, 
 CREATE TABLE IF NOT EXISTS medicine_events(id INTEGER PRIMARY KEY, name TEXT, action TEXT,
   strength_mg REAL, instruction TEXT, doc_id TEXT, date TEXT, quote TEXT,
   patient_reported INTEGER, confirmed INTEGER);
+CREATE TABLE IF NOT EXISTS questions(id INTEGER PRIMARY KEY, text TEXT);
 CREATE TABLE IF NOT EXISTS history(id INTEGER PRIMARY KEY, category TEXT, text TEXT,
   updated_at TEXT DEFAULT CURRENT_TIMESTAMP);
 """

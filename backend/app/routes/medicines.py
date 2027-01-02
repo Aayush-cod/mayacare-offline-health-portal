@@ -10,6 +10,11 @@ def list_medicines():
     return medicines.all_current()
 
 
+@router.get("/events")
+def list_events():
+    return medicines.events()
+
+
 @router.post("/check")
 def check(strip: Strip):
     return medicines.check_strip(strip.name, strip.strength_mg)

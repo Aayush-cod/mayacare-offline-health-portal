@@ -3,7 +3,8 @@ import Sidebar from './components/layout/Sidebar'
 import Header from './components/layout/Header'
 import Dashboard from './pages/Dashboard'
 import Medications from './pages/Medications'
-import Records from './Records'
+import Timeline from './pages/Timeline'
+import Appointments from './pages/Appointments'
 import Assistant from './pages/Assistant'
 import History from './History'
 import { useDashboard } from './hooks/useDashboard'
@@ -23,9 +24,9 @@ export default function App() {
       <main className="p-4 lg:p-8">
         {page === 'Dashboard' && (data ? <Dashboard data={data} go={go} /> : <p>{error || 'Loading your records…'}</p>)}
         {page === 'AI Health Assistant' && <Assistant />}
-        {page === 'Medical History' && <Records />}
+        {page === 'Medical History' && <Timeline />}
         {page === 'Medications' && <Medications />}
-        {page === 'Appointments' && <p>Appointment preparation is not built yet.</p>}
+        {page === 'Appointments' && (data ? <Appointments data={data} /> : <p>{error || 'Loading…'}</p>)}
         {page === 'My History' && <History />}
       </main>
     </div>
