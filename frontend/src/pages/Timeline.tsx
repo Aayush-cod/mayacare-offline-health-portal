@@ -28,6 +28,8 @@ export default function Timeline() {
       load()
     } catch (e) { fail(e as Error) }
   }
+  const remove = (id: string) => window.confirm(`Delete the ${docName(id)}? This cannot be undone.`) &&
+    api(`/documents/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(load).catch(fail)
   const setDate = (id: string, date: string) => date &&
     api(`/documents/${encodeURIComponent(id)}/date?report_date=${date}`, { method: 'PUT' }).then(load).catch(fail)
 
@@ -53,7 +55,10 @@ export default function Timeline() {
                   <span key={c.id} className="tag">{c.name}: {c.patient_reported ? 'as told by you' : WORDS[c.action]}{!c.confirmed && ' (to confirm)'}</span>
                 ))}
               </div>
-              <details className="text-sm"><summary>View document text</summary><pre className="mt-2">{d.text}</pre></details>
+              <div className="flex items-center justify-between text-sm">
+                <a className="font-medium text-brand hover:underline" href={`/api/documents/${encodeURIComponent(d.id)}/file`} target="_blank" rel="noreferrer">Open PDF</a>
+                <button className="m-0 text-red-700" onClick={() => remove(d.id)}>Delete</button>
+              </div>
             </Card>
           </li>
         ))}

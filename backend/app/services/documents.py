@@ -5,6 +5,28 @@ from app.rag import documents, vector_store
 from app.services import medicines
 
 
+def files_dir() -> Path:
+    return config.DB_PATH.parent / "files"
+
+
+def pdf_path(doc_id: str) -> Path | None:
+    if not database.query("SELECT 1 FROM documents WHERE id=?", (doc_id,)):
+        return None
+    paths = (folder / f"{doc_id}.pdf" for folder in (files_dir(), config.DOCS_DIR))
+    return next((p for p in paths if p.is_file()), None)
+
+
+def delete(doc_id: str) -> bool:
+    """Remove the document, its search chunks, medicine records and uploaded copy."""
+    if not database.query("SELECT 1 FROM documents WHERE id=?", (doc_id,)):
+        return False
+    vector_store.delete(doc_id)
+    database.execute("DELETE FROM medicine_events WHERE doc_id=?", (doc_id,))
+    database.execute("DELETE FROM documents WHERE id=?", (doc_id,))
+    (files_dir() / f"{doc_id}.pdf").unlink(missing_ok=True)
+    return True
+
+
 def ingest(filename: str, data: bytes, use_ai: bool = True) -> dict:
     doc_id, sha = Path(filename).stem, hashlib.sha256(data).hexdigest()
     if database.query("SELECT 1 FROM documents WHERE id=? OR sha=?", (doc_id, sha)):
@@ -20,6 +42,8 @@ def ingest(filename: str, data: bytes, use_ai: bool = True) -> dict:
         db.execute("INSERT INTO documents VALUES(?,?,?,?)", (doc_id, date, text, sha))
         for event in events:
             medicines.add_event(db, event, doc_id, date, confirmed)
+    files_dir().mkdir(parents=True, exist_ok=True)
+    (files_dir() / f"{doc_id}.pdf").write_bytes(data)
     return {"id": doc_id, "status": "added", "medicine_events": len(events), "confirmed": confirmed}
 
 

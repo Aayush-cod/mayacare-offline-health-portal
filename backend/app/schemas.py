@@ -14,3 +14,4 @@ class HistoryEntry(BaseModel):
 
 class Question(BaseModel):
     question: str = Field(min_length=1, max_length=500)
+    previous: str = Field(default="", max_length=6000)

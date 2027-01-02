@@ -26,6 +26,10 @@ def set_date(doc_id: str, date: str):
         collection().update(ids=ids, metadatas=[{"doc_id": doc_id, "date": date} for _ in ids])
 
 
+def delete(doc_id: str):
+    collection().delete(where={"doc_id": doc_id})
+
+
 def search(question: str, k: int) -> list[dict]:
     found = collection().query(query_texts=[question], n_results=k)
     return [{**meta, "text": text}

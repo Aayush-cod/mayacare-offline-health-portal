@@ -10,3 +10,5 @@ export type Summary = {
   allergies: { text: string } | null
 }
 export type DashboardData = Summary & { documents: Doc[]; today: string }
+export type Source = { origin: string; label: string; date: string }
+export type Turn = { q: string; answer: string; sources: Source[]; followup?: boolean }

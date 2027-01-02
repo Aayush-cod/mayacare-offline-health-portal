@@ -1,6 +1,7 @@
 from datetime import date
 
 from fastapi import APIRouter, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from app import config
 from app.services import documents
 
@@ -30,3 +31,17 @@ def set_date(doc_id: str, report_date: date):
     if not documents.set_date(doc_id, report_date.isoformat()):
         raise HTTPException(404, "Not found")
     return {"id": doc_id, "date": report_date}
+
+
+@router.get("/{doc_id}/file")
+def open_pdf(doc_id: str):
+    path = documents.pdf_path(doc_id)
+    if not path:
+        raise HTTPException(404, "The original PDF was not saved. Delete this document and upload it again.")
+    return FileResponse(path, media_type="application/pdf", content_disposition_type="inline", filename=path.name)
+
+
+@router.delete("/{doc_id}", status_code=204)
+def delete(doc_id: str):
+    if not documents.delete(doc_id):
+        raise HTTPException(404, "Not found")

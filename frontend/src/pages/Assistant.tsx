@@ -1,14 +1,11 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type Dispatch, type SetStateAction } from 'react'
+import type { Turn } from '../types'
 import { FileText, Info, Mic, Send, Square } from 'lucide-react'
 import { api, send, niceDate, docName } from '../api'
 
 const IDEAS = ['Is my sugar getting better?', 'Why was amlodipine stopped?', 'What dose of metformin is in my latest record?', 'Do my records mention allergies?']
-type Source = { number: number; origin: string; label: string; date: string; text: string }
-type Turn = { q: string; answer: string; sources: Source[] }
-
-export default function Assistant() {
+export default function Assistant({ turns, setTurns }: { turns: Turn[]; setTurns: Dispatch<SetStateAction<Turn[]>> }) {
   const [text, setText] = useState('')
-  const [turns, setTurns] = useState<Turn[]>([])
   const [busy, setBusy] = useState('')
   const [heard, setHeard] = useState('')
   const [recording, setRecording] = useState(false)
@@ -17,9 +14,9 @@ export default function Assistant() {
   async function ask(q: string) {
     if (!q.trim() || busy) return
     setBusy('Looking through your records…'); setText(''); setHeard('')
-    const reply = await api<Omit<Turn, 'q'>>('/chat', send('POST', { question: q }))
-      .catch((e: Error) => ({ answer: e.message, sources: [] }))
-    setTurns((old) => [...old, { q, ...reply }]); setBusy('')
+    const reply = await api<Omit<Turn, 'q'>>('/chat', send('POST', { question: q, previous: turns.at(-1)?.answer.slice(0, 6000) ?? '' }))
+      .catch((e: Error) => ({ answer: e.message, sources: [], followup: false }))
+    setTurns((old) => [...old, { q, ...reply, sources: reply.followup ? old.at(-1)?.sources ?? [] : reply.sources }]); setBusy('')
   }
 
   async function toggleMic() {
@@ -59,13 +56,18 @@ export default function Assistant() {
             <p className="question">{t.q}</p>
             <div className={`rounded-xl border p-4 ${t.sources.length ? 'border-slate-200 bg-white' : 'border-amber-200 bg-amber-50'}`}>
               {!t.sources.length && <Info size={18} className="mb-1 text-amber-700" />}
-              <p className="answer">{t.answer.replaceAll('**', '')}</p>
-              {t.sources.map((s) => (
-                <details key={s.number} className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm">
-                  <summary><FileText size={14} className="mr-1 inline" />[{s.number}] {s.origin === 'document' ? docName(s.label) : `You entered: ${s.label}`} · {niceDate(s.date)}</summary>
-                  <pre className="mt-2">{s.text}</pre>
-                </details>
-              ))}
+              <p className="answer">{t.answer}</p>
+              {t.sources.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2 text-sm">
+                  <span className="text-slate-500">From:</span>
+                  {t.sources.map((s) => s.origin === 'document' ? (
+                    <a key={s.label} className="rounded-full bg-teal-50 px-3 py-1 capitalize text-brand hover:underline"
+                      href={`/api/documents/${encodeURIComponent(s.label)}/file`} target="_blank" rel="noreferrer">
+                      <FileText size={14} className="mr-1 inline" />{docName(s.label)}, {niceDate(s.date)}
+                    </a>
+                  ) : <span key={s.label + s.date} className="rounded-full bg-slate-100 px-3 py-1">Your own entry ({s.label})</span>)}
+                </div>
+              )}
             </div>
           </div>
         ))}
